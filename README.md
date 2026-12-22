@@ -2,9 +2,33 @@
 
 **DATASCI 112 Final Project**
 
-This project investigates whether the *composition* of chronic-disease deaths can act as a signal of national health and development. It combines country-level cause-of-death data with Human Development Index (HDI), life expectancy, and gross national income (GNI) per capita, then applies regression, classification, clustering, and distance-based analysis.
+How a country dies changes with how developed it is. In this dataset, longer-lived, higher-HDI societies record a larger share of their selected-cause deaths from Alzheimer's disease and other dementias, Parkinson's disease, and neoplasms (cancers), while lower-HDI societies record a much larger share from HIV/AIDS and cirrhosis and other chronic liver diseases. This project asks whether that *composition* of deaths — not how many people die, but what the deaths are distributed among — carries a measurable signal of national development.
 
-The analysis covers **184 countries from 1990 through 2019** in the final merged dataset.
+It combines country-level cause-of-death data with Human Development Index (HDI), life expectancy, and gross national income (GNI) per capita, then applies regression, classification, and distance-based analysis. The merged dataset covers **184 countries/territories, 1990–2019, in 5,520 country-year rows**; the effective sample in each analysis is smaller after rows with missing indicators are dropped (see [Data](#data-sources-and-the-merged-dataset)).
+
+## The three visuals that carry the project
+
+Only `Question1.ipynb` contains rendered charts; Questions 2–4 present their results as tables and printed metrics. The three results below are therefore a mix of charts and a ranking table, and each links to the notebook where it can be seen in full. All notebooks live in [`DATASCI-112 Final Project/DATASCI-112 Final Project/`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/).
+
+### 1. Death ratios vs. HDI — the whole thesis in one grid
+
+*Where: the 3×3 scatter facet titled "Death Ratios vs HDI" in [`Question1.ipynb`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/Question1.ipynb) (the notebook also has the same grid against GNI per capita and against life expectancy).*
+
+Each of the nine panels plots one cause's death ratio — its share of deaths among the nine selected causes, defined below — against HDI, pooling country-years from 1990–2019 (about 4,905 points per panel after dropping rows with missing indicators), with a linear regression line per panel. Read across the grid and the pattern is systematic: the Alzheimer's/dementia, Parkinson's, and neoplasm shares rise with HDI, the HIV/AIDS and cirrhosis shares fall, and the cardiovascular, diabetes, and chronic kidney shares are roughly flat. That is the project's core concept in one figure: as development rises, the mix of causes shifts toward diseases of old age and away from HIV/AIDS and liver disease.
+
+Read it with its limits in mind: the points are pooled country-years, so each country contributes up to 30 correlated points; the y-axes have free scales, so panel heights are not comparable (Parkinson's share tops out around 0.021, cardiovascular around 0.78); and the straight regression lines are only a visual summary — they extrapolate to impossible negative shares at the edges and hide obvious nonlinearity. The ratios are shares among nine causes, not individual risk.
+
+### 2. Distance from a reference ratio — measuring every country against the longest-lived
+
+*Where: the reference-ratio and ranking tables in [`Question3.ipynb`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/Question3.ipynb). This result is currently a table, not a chart.*
+
+Question 3 builds an empirical reference ratio: the mean 2019 death ratio of Japan, Switzerland, Singapore, South Korea, and Italy (Monaco was excluded because its small population could make its ratio unusually variable). For example, the reference assigns about 0.379 to neoplasms, 0.371 to cardiovascular diseases, 0.096 to Alzheimer's disease and other dementias, and 0.0009 to HIV/AIDS. Every country's 2019 ratio is then ranked by its Euclidean distance to that reference. The closest countries are Australia, Luxembourg, Belgium, Norway, and France; the farthest are Lesotho, Mozambique, Equatorial Guinea, Eswatini, and South Africa. The distance correlates with HDI at Spearman $\rho=-0.568$ and with life expectancy at $\rho=-0.648$ (negative because smaller distance means closer to the reference). The concept: how a country dies, compared with how the longest-lived countries die, by itself orders countries by development. The caveat is built in — the reference countries were chosen by life expectancy, so the life-expectancy correlation is partly circular, and the reference is an empirical benchmark, not a neutral or "ideal" ratio.
+
+### 3. How many causes does the model need? The error elbow
+
+*Where: the three-panel line chart "Best Model MSE vs. Number of Features" in [`Question1.ipynb`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/Question1.ipynb).*
+
+For each target (GNI per capita, HDI, life expectancy), Question 1 searches subsets of the nine causes of every size from 1 to 9 and plots the best K-nearest-neighbors (KNN) model's mean squared error (MSE) against the number of causes used. Error falls steeply as causes are added, reaches its minimum at 6 causes for GNI per capita, 6 for HDI, and 5 for life expectancy, and then flattens or worsens slightly. The concept: five or six causes carry nearly all of the predictive signal, and the rest add little. The defensible claim is the elbow's shape; the MSE values themselves are in-sample (the models are fit and evaluated on the same data, after searching many subsets), so their depth is optimistic — see [Interpretation and limitations](#interpretation-and-limitations).
 
 ## Project goals
 
@@ -17,7 +41,7 @@ The notebooks address four questions:
 
 ## What is the death ratio?
 
-For each country-year, the project selects nine chronic causes of death:
+For each country-year, the project selects nine causes of death (HIV/AIDS is included by the project's own definition of its cause set):
 
 - Alzheimer's disease and other dementias
 - Parkinson's disease
@@ -35,44 +59,51 @@ $$
 r_i = \frac{\text{deaths from disease } i}{\text{total deaths across the nine selected causes}}
 $$
 
-Together, the nine values form a vector that sums to 1. This represents the distribution of deaths among the selected causes; it is not an individual person's probability of dying from a disease.
+Together, the nine values form a vector that sums to 1. This represents the distribution of deaths among the selected causes; it is not an individual person's probability of dying from a disease, nor a measure of disease incidence.
 
 ## Reported results
 
-These figures come from the outputs saved in the notebooks.
+These figures come from the outputs saved in the notebooks. As noted under [limitations](#interpretation-and-limitations), the Question 1 and Question 2 scores are in-sample: after 5-fold grid-search tuning, the models are fit and then evaluated on the same data (in Question 2, literally `X_training = death_ratio` and `X_test = death_ratio`), so they are not held-out generalization estimates.
 
 | Analysis | Method | Saved result |
 | --- | --- | --- |
-| Predicting development metrics | Tuned K-nearest-neighbors regression with feature search | Best saved $R^2$: **0.892** for GNI per capita, **0.885** for HDI, and **0.880** for life expectancy |
-| Predicting development groups | Tuned K-nearest-neighbors classification | **92.33%** accuracy for the HDI-derived class, **85.61%** for life-expectancy bins, and **72.15%** for GNI groups |
-| Comparing countries with a reference ratio | Euclidean distance and Spearman rank correlation | Distance correlated with HDI at $\rho=-0.568$ and life expectancy at $\rho=-0.648$; the sign is negative because smaller distance is considered better |
-| Predicting 2019 ratios | Multi-output linear and KNN regression | KNN had lower single-year holdout MSE for the United States, Germany, Nigeria, and Thailand; cross-validation results were mixed |
+| Predicting development metrics (Q1) | Tuned K-nearest-neighbors regression with exhaustive feature-subset search | Best saved $R^2$: **0.892** for GNI per capita, **0.885** for HDI, and **0.880** for life expectancy (all-feature KNN alone: 0.580 GNI, 0.875 HDI, 0.861 life expectancy); best subsets use 6, 6, and 5 of the 9 causes |
+| Predicting development groups (Q2) | Tuned K-nearest-neighbors classification | **92.33%** accuracy for the HDI-derived class, **85.61%** for life-expectancy bins, and **72.15%** for GNI groups (in-sample; see above) |
+| Comparing countries with a reference ratio (Q3) | Euclidean distance and Spearman rank correlation, 2019 only | Distance correlated with HDI at $\rho=-0.568$ and life expectancy at $\rho=-0.648$; the sign is negative because smaller distance means closer to the reference |
+| Predicting 2019 ratios (Q4) | Multi-output linear and KNN regression, trained on years before 2019 | KNN had lower single-year holdout MSE for the United States, Germany, Nigeria, and Thailand; cross-validation results were mixed |
 
-The reference ratio in Question 3 is the mean 2019 ratio for Japan, Switzerland, Singapore, South Korea, and Italy. Monaco was excluded because its small population could make its ratio unusually variable.
+Details behind the table:
+
+- **Question 2 groups.** "Global North" means HDI $\geq 0.8$ and "Global South" means below that — metric-derived classes, not geographic definitions. Life-expectancy bins are $[0, 70, 79, 85]$, and the GNI groups use the quantile cut points $[0, 0.25, 0.5, 0.76, 1]$ as coded (0.76, not 0.75). Group comparisons of the ratio itself are reported for two of the nine causes, Alzheimer's disease and other dementias and HIV/AIDS: for example, the mean Alzheimer's share is 0.0625 in the high-life-expectancy group versus 0.0177 in the low group, and the mean HIV/AIDS share is 0.209 in the lowest GNI group versus 0.0071 in the highest.
+- **Question 3 reference.** The reference ratio is the mean 2019 ratio for Japan, Switzerland, Singapore, South Korea, and Italy; Monaco was excluded because its small population could make its ratio unusually variable. Only 2019 complete cases are ranked.
+- **Question 4 scope.** One model per country for the United States, Germany, Nigeria, and Thailand, trained on years before 2019 and tested on 2019, using country, year, and the contemporaneous 2019 GNI per capita, HDI, and life expectancy as features. It is a four-country, one-year backtest, not a forecast of an unseen future period.
 
 ## Repository contents
 
+All notebooks and data files live in [`DATASCI-112 Final Project/DATASCI-112 Final Project/`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/); this README is the only file at the repository root.
+
 | File | Purpose |
 | --- | --- |
-| [`Cleaned Data.ipynb`](Cleaned%20Data.ipynb) | Downloads the cause-of-death data, selects the nine causes, reshapes the development indicators, merges the sources, and writes `merged-df.csv` |
-| [`Question 1 Ready to submit.ipynb`](Question%201%20Ready%20to%20submit.ipynb) | Uses KNN regression and feature selection to predict GNI per capita, HDI, and life expectancy from the death ratio |
-| [`Question2.ipynb`](Question2.ipynb) | Compares ratios across metric-derived groups and trains KNN classifiers to predict those groups |
-| [`Question2-Copy1.ipynb`](Question2-Copy1.ipynb) | Byte-for-byte duplicate of `Question2.ipynb`, retained from the original project files |
-| [`Question3.ipynb`](Question3.ipynb) | Builds the empirical reference ratio, ranks countries by Euclidean distance, and compares the ranking with HDI and life expectancy |
-| [`Question4.ipynb`](Question4.ipynb) | Compares linear regression and KNN for a 2019 multi-output prediction exercise |
-| [`merged-df.csv`](merged-df.csv) | Prepared analysis dataset with 5,520 country-year rows covering 184 countries and 1990–2019 |
-| [`Human Development Index - Full.csv`](Human%20Development%20Index%20-%20Full.csv) | Wide-format development dataset used to obtain HDI, life expectancy, and GNI per capita |
+| [`Cleaned Data.ipynb`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/Cleaned%20Data.ipynb) | Downloads the cause-of-death data, selects the nine causes, reshapes the development indicators, merges the sources on country name and year, and writes `merged-df.csv` |
+| [`Question1.ipynb`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/Question1.ipynb) | Uses KNN regression and feature-subset search to predict GNI per capita, HDI, and life expectancy from the death ratio; the only notebook with rendered charts |
+| [`Question2.ipynb`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/Question2.ipynb) | Compares ratios across metric-derived groups and trains KNN classifiers to predict those groups |
+| [`Question3.ipynb`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/Question3.ipynb) | Builds the empirical reference ratio, ranks countries by Euclidean distance, and compares the ranking with HDI and life expectancy |
+| [`Question4.ipynb`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/Question4.ipynb) | Compares linear regression and KNN for a 2019 multi-output prediction exercise |
+| [`merged-df.csv`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/merged-df.csv) | Prepared analysis dataset: 5,520 country-year rows, 184 countries/territories, 1990–2019. The disease columns are raw death counts (the ratios are computed in the notebooks), plus `Total Chronic Deaths` (the sum of the nine selected causes only, not all chronic deaths), `GNI_per_capita`, `HDI`, and `LifeExpectancy` |
+| [`Human Development Index - Full.csv`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/Human%20Development%20Index%20-%20Full.csv) | Wide-format development dataset (195 rows, fields for 1990–2021 and HDI rank 2021) used to obtain HDI, life expectancy, and GNI per capita |
 
-## Data sources
+There is no requirements file, test suite, or license in this repository.
 
-- [Cause of Deaths around the World (Historical Data)](https://www.kaggle.com/datasets/iamsouravbanerjee/cause-of-deaths-around-the-world/data), downloaded in the notebooks with `kagglehub`
+## Data sources and the merged dataset
+
+- [Cause of Deaths around the World (Historical Data)](https://www.kaggle.com/datasets/iamsouravbanerjee/cause-of-deaths-around-the-world/data), downloaded in the notebooks with `kagglehub`. The download is unpinned — the code fetches the latest version (the saved output shows version 3) — so rerunning may not reproduce the saved numbers exactly if the dataset changes. The repository does not document the underlying source of the cause-of-death data beyond this Kaggle mirror.
 - [UNDP Human Development Index data](https://hdr.undp.org/data-center/human-development-index). The included `Human Development Index - Full.csv` contains UNDP-style development fields, but its exact original download URL and version were not recorded in the project.
 
-The included `merged-df.csv` contains the fields used by the analysis, so Questions 2–4 can be explored without downloading the raw mortality dataset again.
+The two sources are merged on country name and year in `Cleaned Data.ipynb`. In the resulting `merged-df.csv`, 615 of the 5,520 rows are missing at least one indicator and are dropped in the Question 1-style analyses, so the effective sample is smaller than 184 countries/territories × 30 years (and Question 3 further restricts to 2019 complete cases). The unit and vintage of GNI per capita (for example, PPP versus current US dollars) are not documented anywhere in the repository.
 
 ## Setup
 
-The notebooks were created with Python 3.12 and Jupyter. From the project directory, create a virtual environment:
+The notebooks were created with Python 3.12 (notebook metadata records 3.12.11) and Jupyter. There is no pinned requirements file, so package versions are not fixed. From the project directory, create a virtual environment:
 
 ```bash
 python -m venv .venv
@@ -102,38 +133,40 @@ jupyter lab
 
 ## Recommended run order
 
+The notebooks expect the CSV files in their own working directory, so run them from inside `DATASCI-112 Final Project/DATASCI-112 Final Project/`, not from the repository root.
+
 To reproduce the full data-preparation workflow:
 
-1. Run `Cleaned Data.ipynb`. This requires internet access for the Kaggle download and uses the included HDI CSV. It regenerates `merged-df.csv`.
-2. Run `Question 1 Ready to submit.ipynb` independently. It downloads and prepares its own source data.
-3. Run `Question2.ipynb`, `Question3.ipynb`, and `Question4.ipynb` in any order; each reads `merged-df.csv`.
+1. Run `Cleaned Data.ipynb`. This requires internet access for the Kaggle download and uses the included HDI CSV beside it. It regenerates `merged-df.csv`.
+2. Run `Question1.ipynb` independently. It downloads and prepares its own source data and also needs the HDI CSV beside it.
+3. Run `Question2.ipynb`, `Question3.ipynb`, and `Question4.ipynb` in any order; each reads `merged-df.csv`. Note that `Question4.ipynb` also calls the `kagglehub` download (the downloaded path is unused), so it still needs internet access and `kagglehub` installed as written.
 
 The saved outputs can also be reviewed without rerunning the notebooks. Some searches are intentionally expensive:
 
 - The exhaustive feature search in Question 1 may take more than 30 minutes.
-- The tuning step in Question 2 may take 10 minutes or more.
+- The tuning step in Question 2 is also slow.
 - `Cleaned Data.ipynb` contains a stale saved `NameError` from an out-of-order execution. Running the notebook from the first cell resolves it because `df_hdi` is defined immediately beforehand.
 
 ## Methods and tools
 
 - Data cleaning and reshaping: pandas, NumPy
-- Visualization: Matplotlib, Seaborn
+- Visualization: Matplotlib, Seaborn (only `Question1.ipynb` contains plotting code; Questions 2–4 report tables and metrics)
 - Regression: linear regression, KNN regression, multi-output regression
-- Classification and exploratory grouping: KNN classification, K-means
-- Model selection: train/test splits, cross-validation, grid search, feature-subset search
+- Classification and exploratory grouping: KNN classification across the metric-derived groups defined above
+- Model selection: 5-fold cross-validation, grid search, exhaustive feature-subset search
 - Comparison and ranking: Euclidean distance, Spearman rank correlation
 
 ## Interpretation and limitations
 
-This is an exploratory country-level analysis, not a causal or clinical model.
+This is an exploratory, country-level analysis, not a causal or clinical model.
 
-- The ratio captures the relative composition of deaths among nine selected causes, not disease incidence, individual risk, or healthcare quality by itself.
+- The ratio captures the relative composition of deaths among nine selected causes, not disease incidence, individual risk, or healthcare quality by itself. Because the nine shares sum to 1, a rise in one share mechanically lowers others.
 - Country age structure, population size, reporting quality, and differences in coding practices are not directly controlled.
-- Rows with missing indicators are dropped in several analyses.
+- Rows with missing indicators are dropped in several analyses (615 of 5,520 rows in `merged-df.csv`), and Question 3 uses 2019 complete cases only.
 - The HDI-based "Global North/South" labels in Question 2 are metric-derived classes, not geographic definitions.
-- Some saved regression and classification scores are optimistic because tuning and evaluation reuse the same broader sample, and repeated country-year observations can leak country and time information across random folds.
+- The Question 1 and Question 2 scores are in-sample: after 5-fold grid-search tuning, the models are fit and evaluated on the same data, and Question 1's best subsets are selected from many candidates, so the reported $R^2$, accuracies, and MSE values overstate held-out performance. Repeated country-year observations also mean the same country appears in both training and validation folds during cross-validation.
 - The Question 3 reference ratio is chosen using life expectancy, so its association with life expectancy is partly circular.
 - Question 4 is a four-country, one-year backtest using contemporaneous 2019 indicators, not a production forecast of an unseen future period.
-- No random seed is fixed, so split-based results can vary when cells are rerun.
+- Reproducibility risks are data and package drift rather than randomness: the Kaggle download is unpinned, the HDI CSV's exact source and version were not recorded, and package versions are not pinned. As coded, the KNN models and 5-fold cross-validation involve no random splitting or shuffling, so they are deterministic given the same data and library versions.
 
 The results should therefore be read as evidence of association and predictive signal within this dataset, not proof that the death ratio causes or fully measures human development.
