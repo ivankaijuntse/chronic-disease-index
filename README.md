@@ -8,25 +8,37 @@ It combines country-level cause-of-death data with Human Development Index (HDI)
 
 ## The three visuals that carry the project
 
-Only `Question1.ipynb` contains rendered charts; Questions 2–4 present their results as tables and printed metrics. The three results below are therefore a mix of charts and a ranking table, and each links to the notebook where it can be seen in full. All notebooks live in [`DATASCI-112 Final Project/DATASCI-112 Final Project/`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/).
+The three headline results are embedded below as images from [`assets/`](assets/) (regenerate them with `python3 assets/make_visuals.py`; see [`assets/README.md`](assets/README.md) for how each is made). Each section also links to the notebook where the result can be seen in full. All notebooks live in [`DATASCI-112 Final Project/DATASCI-112 Final Project/`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/).
 
 ### 1. Death ratios vs. HDI — the whole thesis in one grid
 
 *Where: the 3×3 scatter facet titled "Death Ratios vs HDI" in [`Question1.ipynb`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/Question1.ipynb) (the notebook also has the same grid against GNI per capita and against life expectancy).*
 
+![3×3 grid of scatter plots, one panel per cause, each plotting that cause's death ratio (share of deaths among the nine selected causes) against HDI for pooled country-years 1990–2019, with a linear trend line per panel](assets/death-ratios-vs-hdi.png)
+
+*Figure 1: Death ratio vs. HDI by cause (n = 4,905 pooled country-years, 1990–2019). Alzheimer's/dementia, Parkinson's, and neoplasm shares rise with HDI; HIV/AIDS and cirrhosis shares fall; cardiovascular, diabetes, and chronic kidney shares are roughly flat. Y-axes have free scales and start at 0; trend lines are clipped at 0 instead of extrapolating to negative shares. Shares are among nine selected causes, not individual risk.*
+
 Each of the nine panels plots one cause's death ratio — its share of deaths among the nine selected causes, defined below — against HDI, pooling country-years from 1990–2019 (about 4,905 points per panel after dropping rows with missing indicators), with a linear regression line per panel. Read across the grid and the pattern is systematic: the Alzheimer's/dementia, Parkinson's, and neoplasm shares rise with HDI, the HIV/AIDS and cirrhosis shares fall, and the cardiovascular, diabetes, and chronic kidney shares are roughly flat. That is the project's core concept in one figure: as development rises, the mix of causes shifts toward diseases of old age and away from HIV/AIDS and liver disease.
 
-Read it with its limits in mind: the points are pooled country-years, so each country contributes up to 30 correlated points; the y-axes have free scales, so panel heights are not comparable (Parkinson's share tops out around 0.021, cardiovascular around 0.78); and the straight regression lines are only a visual summary — they extrapolate to impossible negative shares at the edges and hide obvious nonlinearity. The ratios are shares among nine causes, not individual risk.
+Read it with its limits in mind: the points are pooled country-years, so each country contributes up to 30 correlated points; the y-axes have free scales, so panel heights are not comparable (Parkinson's share tops out around 0.021, cardiovascular around 0.78); and the straight regression lines are only a visual summary — in the embedded figure they are clipped at 0 rather than extrapolating to impossible negative shares (the notebook original extrapolates), and either way they hide obvious nonlinearity. The ratios are shares among nine causes, not individual risk.
 
 ### 2. Distance from a reference ratio — measuring every country against the longest-lived
 
-*Where: the reference-ratio and ranking tables in [`Question3.ipynb`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/Question3.ipynb). This result is currently a table, not a chart.*
+*Where: the reference-ratio and ranking tables in [`Question3.ipynb`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/Question3.ipynb); the chart below renders that ranking (previously a table only).*
+
+![Horizontal bar chart ranking countries by Euclidean distance from the reference death ratio in 2019, showing the 10 closest countries (Australia closest) and the 10 farthest (Lesotho farthest)](assets/reference-ratio-distance-ranking.png)
+
+*Figure 2: Euclidean distance from the reference ratio in 2019 — the 10 closest and 10 farthest of 179 ranked countries/territories. The reference is the mean 2019 death ratio of Japan, Switzerland, Singapore, South Korea, and Italy, so it is an empirical benchmark chosen by life expectancy, not a neutral or "ideal" ratio; its life-expectancy correlation (Spearman ρ = −0.648; ρ = −0.568 vs. HDI) is therefore partly circular.*
 
 Question 3 builds an empirical reference ratio: the mean 2019 death ratio of Japan, Switzerland, Singapore, South Korea, and Italy (Monaco was excluded because its small population could make its ratio unusually variable). For example, the reference assigns about 0.379 to neoplasms, 0.371 to cardiovascular diseases, 0.096 to Alzheimer's disease and other dementias, and 0.0009 to HIV/AIDS. Every country's 2019 ratio is then ranked by its Euclidean distance to that reference. The closest countries are Australia, Luxembourg, Belgium, Norway, and France; the farthest are Lesotho, Mozambique, Equatorial Guinea, Eswatini, and South Africa. The distance correlates with HDI at Spearman $\rho=-0.568$ and with life expectancy at $\rho=-0.648$ (negative because smaller distance means closer to the reference). The concept: how a country dies, compared with how the longest-lived countries die, by itself orders countries by development. The caveat is built in — the reference countries were chosen by life expectancy, so the life-expectancy correlation is partly circular, and the reference is an empirical benchmark, not a neutral or "ideal" ratio.
 
 ### 3. How many causes does the model need? The error elbow
 
 *Where: the three-panel line chart "Best Model MSE vs. Number of Features" in [`Question1.ipynb`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/Question1.ipynb).*
+
+![Three-panel line chart of best KNN model mean squared error versus number of causes used (1 to 9), one panel each for GNI per capita, HDI, and life expectancy, with error falling steeply then flattening around five to six causes](assets/mse-vs-num-features.png)
+
+*Figure 3: Best KNN model MSE vs. number of causes, by target. Error bottoms out at 6 causes for GNI per capita, 6 for HDI, and 5 for life expectancy, then flattens or worsens slightly. The MSE values are in-sample (fit and evaluated on the same data after searching many subsets), so their depth is optimistic; the elbow's shape is the defensible claim.*
 
 For each target (GNI per capita, HDI, life expectancy), Question 1 searches subsets of the nine causes of every size from 1 to 9 and plots the best K-nearest-neighbors (KNN) model's mean squared error (MSE) against the number of causes used. Error falls steeply as causes are added, reaches its minimum at 6 causes for GNI per capita, 6 for HDI, and 5 for life expectancy, and then flattens or worsens slightly. The concept: five or six causes carry nearly all of the predictive signal, and the rest add little. The defensible claim is the elbow's shape; the MSE values themselves are in-sample (the models are fit and evaluated on the same data, after searching many subsets), so their depth is optimistic — see [Interpretation and limitations](#interpretation-and-limitations).
 
