@@ -6,6 +6,24 @@ How a country dies changes with how developed it is. In this dataset, longer-liv
 
 It combines country-level cause-of-death data with Human Development Index (HDI), life expectancy, and gross national income (GNI) per capita, then applies regression, classification, and distance-based analysis. The merged dataset covers **184 countries/territories, 1990–2019, in 5,520 country-year rows**; the effective sample in each analysis is smaller after rows with missing indicators are dropped (see [Data](#data-sources-and-the-merged-dataset)).
 
+## How to read this README
+
+- **Just the story:** the three visuals below, then
+  [Interpretation and limitations](#interpretation-and-limitations) for
+  what they do and do not show.
+- **The numbers:** [Reported results](#reported-results), including which
+  scores are in-sample and should not be read as held-out performance.
+- **The data:** [Data sources and the merged dataset](#data-sources-and-the-merged-dataset).
+- **Rerunning it:** [`docs/reproducing.md`](docs/reproducing.md) has the
+  setup, notebook run order, and the known slow steps.
+
+Two terms recur throughout. **HDI** (Human Development Index) is the
+UNDP's composite of life expectancy, education, and income, scaled from
+0 to 1. A **death ratio** here is not a mortality rate: it is one cause's
+share of deaths among the nine selected causes, defined in
+[What is the death ratio?](#what-is-the-death-ratio) — so a rising ratio
+can mean other causes fell, not that this cause became more deadly.
+
 ## The three visuals that carry the project
 
 The three headline results are embedded below as images from [`assets/`](assets/) (regenerate them with `python3 assets/make_visuals.py`; see [`assets/README.md`](assets/README.md) for how each is made). Each section also links to the notebook where the result can be seen in full. All notebooks live in [`DATASCI-112 Final Project/DATASCI-112 Final Project/`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/).
@@ -92,7 +110,7 @@ Details behind the table:
 
 ## Repository contents
 
-All notebooks and data files live in [`DATASCI-112 Final Project/DATASCI-112 Final Project/`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/); this README is the only file at the repository root.
+All notebooks and data files live in [`DATASCI-112 Final Project/DATASCI-112 Final Project/`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/). At the repository root, this README is joined by [`assets/`](assets/) (the headline visuals and how they are made) and [`docs/`](docs/) (reproduction notes).
 
 | File | Purpose |
 | --- | --- |
@@ -113,51 +131,16 @@ There is no requirements file, test suite, or license in this repository.
 
 The two sources are merged on country name and year in `Cleaned Data.ipynb`. In the resulting `merged-df.csv`, 615 of the 5,520 rows are missing at least one indicator and are dropped in the Question 1-style analyses, so the effective sample is smaller than 184 countries/territories × 30 years (and Question 3 further restricts to 2019 complete cases). The unit and vintage of GNI per capita (for example, PPP versus current US dollars) are not documented anywhere in the repository.
 
-## Setup
+## Reproducing the analysis
 
-The notebooks were created with Python 3.12 (notebook metadata records 3.12.11) and Jupyter. There is no pinned requirements file, so package versions are not fixed. From the project directory, create a virtual environment:
-
-```bash
-python -m venv .venv
-```
-
-Activate the environment:
-
-```bash
-# macOS or Linux
-source .venv/bin/activate
-
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-```
-
-Install the required packages:
-
-```bash
-python -m pip install jupyterlab kagglehub matplotlib numpy pandas scipy scikit-learn seaborn
-```
-
-Then launch JupyterLab:
-
-```bash
-jupyter lab
-```
-
-## Recommended run order
-
-The notebooks expect the CSV files in their own working directory, so run them from inside `DATASCI-112 Final Project/DATASCI-112 Final Project/`, not from the repository root.
-
-To reproduce the full data-preparation workflow:
-
-1. Run `Cleaned Data.ipynb`. This requires internet access for the Kaggle download and uses the included HDI CSV beside it. It regenerates `merged-df.csv`.
-2. Run `Question1.ipynb` independently. It downloads and prepares its own source data and also needs the HDI CSV beside it.
-3. Run `Question2.ipynb`, `Question3.ipynb`, and `Question4.ipynb` in any order; each reads `merged-df.csv`. Note that `Question4.ipynb` also calls the `kagglehub` download (the downloaded path is unused), so it still needs internet access and `kagglehub` installed as written.
-
-The saved outputs can also be reviewed without rerunning the notebooks. Some searches are intentionally expensive:
-
-- The exhaustive feature search in Question 1 may take more than 30 minutes.
-- The tuning step in Question 2 is also slow.
-- `Cleaned Data.ipynb` contains a stale saved `NameError` from an out-of-order execution. Running the notebook from the first cell resolves it because `df_hdi` is defined immediately beforehand.
+The saved notebook outputs can be reviewed without rerunning anything.
+To rerun the project — environment setup, the notebook run order, which
+steps need internet access, and which searches are intentionally slow
+(the Question 1 feature search can take more than 30 minutes) — see
+[`docs/reproducing.md`](docs/reproducing.md). In short: Python 3.12 with
+Jupyter, no pinned requirements file, and notebooks run from inside
+`DATASCI-112 Final Project/DATASCI-112 Final Project/` so the CSV files
+beside them are found.
 
 ## Methods and tools
 
