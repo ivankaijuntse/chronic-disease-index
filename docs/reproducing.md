@@ -20,6 +20,25 @@ Dependencies and per-image provenance are documented in
 fix to the Figure 1 trend lines (clipped at a death ratio of 0) and the
 slow `--rerun-elbow` option for Figure 3.
 
+## Regenerating the interactive site data
+
+[`index.html`](index.html) (one visualization per project question,
+Q1–Q4) reads generated data from `data.js`; do not edit that file by
+hand. From the repository root:
+
+```sh
+python3 docs/make_site_data.py
+python3 docs/test_site_data.py
+```
+
+The generator is standard-library only: Q1–Q3 are computed from
+`merged-df.csv` with the notebooks' definitions (Q1 indicator bins
+over the 4,905 complete country-years, Q2's exact group definitions,
+Q3's 2019 reference ratio and 179-country ranking), while Q4's
+linear/KNN MSE values are transcribed from `Question4.ipynb`'s saved
+outputs, since the notebook saved errors but not predictions. The
+tests pin the generated data to the README/notebook values.
+
 ## Setup
 
 The notebooks were created with Python 3.12 (notebook metadata records 3.12.11) and Jupyter. There is no pinned requirements file, so package versions are not fixed. From the project directory, create a virtual environment:
