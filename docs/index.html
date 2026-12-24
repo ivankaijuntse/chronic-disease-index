@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronic-Disease Death Ratios — composition, not risk</title>
+<meta name="description" content="Interactive view of how deaths are distributed among nine selected causes, by country and year. Shares are composition among the nine causes, not mortality risk.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header>
+  <h1>How a country dies: the composition of deaths</h1>
+  <p class="lede">
+    For each country and year, this page shows what share of deaths
+    <strong>among nine selected causes</strong> came from one cause.
+    That share is a <strong>composition, not a risk</strong>: it is not a
+    mortality rate, not disease incidence, and not an individual
+    person's chance of dying from the cause. A share can rise because
+    other causes fell.
+  </p>
+</header>
+
+<main>
+  <section aria-labelledby="chart-heading">
+    <h2 id="chart-heading">Largest and smallest shares, by cause and year</h2>
+
+    <div class="controls">
+      <div class="control">
+        <label for="cause">Cause of death</label>
+        <select id="cause"></select>
+      </div>
+      <div class="control">
+        <label for="year">Year: <output id="year-output" for="year">2019</output></label>
+        <input type="range" id="year" min="1990" max="2019" step="1" value="2019">
+      </div>
+    </div>
+
+    <p id="summary" aria-live="polite"></p>
+    <p class="axis-note">
+      Bar length = share of deaths among the nine selected causes
+      (composition, not risk). Hover or focus a bar for its exact value.
+    </p>
+
+    <div id="chart"></div>
+    <div id="tooltip" role="tooltip" hidden></div>
+
+    <details>
+      <summary>Same values as a table</summary>
+      <div id="table-wrap"></div>
+    </details>
+  </section>
+
+  <section aria-labelledby="method-heading">
+    <h2 id="method-heading">Methodology and caveats</h2>
+    <ul>
+      <li>
+        <strong>Definition.</strong> For each country-year, a cause's
+        death ratio is its deaths divided by total deaths across the
+        nine selected causes: Alzheimer's disease and other dementias,
+        Parkinson's disease, cardiovascular diseases, neoplasms,
+        diabetes mellitus, chronic kidney disease, chronic respiratory
+        diseases, cirrhosis and other chronic liver diseases, and
+        HIV/AIDS (included by the project's own definition of its cause
+        set). The nine shares sum to 1, so a rise in one mechanically
+        lowers the others.
+      </li>
+      <li>
+        <strong>Composition, not risk.</strong> A large share does not
+        mean the cause is more deadly there in absolute terms, and a
+        small share does not mean it is rare; both depend on how large
+        the other eight causes are. Nothing here measures individual
+        risk, incidence, or healthcare quality by itself.
+      </li>
+      <li>
+        <strong>Coverage.</strong> 184 countries/territories, 1990–2019,
+        from the project's merged dataset (<code>merged-df.csv</code>).
+        Unlike the notebook analyses, this page does not drop rows with
+        missing development indicators, because a share needs only the
+        death counts; HDI is shown in tooltips only where available.
+      </li>
+      <li>
+        <strong>Not controlled.</strong> Age structure, population size,
+        reporting quality, and cause-of-death coding practices differ
+        across countries and are not adjusted for. Small populations
+        can produce unusually variable shares (for example, a recorded
+        share of exactly 0).
+      </li>
+      <li>
+        <strong>Sources.</strong> Cause-of-death counts via the Kaggle
+        dataset "Cause of Deaths around the World (Historical Data)"
+        (unpinned download; underlying source not documented in the
+        repository) merged with UNDP-style HDI fields whose exact
+        version was not recorded. See the repository README for the
+        full data notes, results, and limitations.
+      </li>
+    </ul>
+    <p>
+      This is an exploratory, country-level view of association within
+      one dataset — not a causal or clinical model.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <p>
+    Part of the Chronic-Disease Death Ratios and Human Development
+    project (DATASCI 112). Shares are composition among nine selected
+    causes, not risk. Data regenerated with
+    <code>python3 docs/make_site_data.py</code>; no external libraries —
+    vanilla HTML, CSS, and JavaScript so the page works offline and
+    from a plain file open.
+  </p>
+</footer>
+
+<script src="data.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
