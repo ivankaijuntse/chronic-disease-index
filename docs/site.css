@@ -98,3 +98,25 @@ a { color: var(--accent); }
 .line-chart .point:focus-visible, .line-chart .point:hover { fill: var(--fg); outline: none; }
 .line-chart .axis { fill: var(--muted); font-size: 12px; }
 .bar-fill.alt { background: var(--accent-soft); }
+
+.repo-link {
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.7rem;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.repo-link:hover, .repo-link:focus-visible { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 60rem) {
+  h1 { padding-right: 6.5rem; }
+}
