@@ -17,13 +17,18 @@ It combines country-level cause-of-death data with Human Development Index (HDI)
 - **Rerunning it:** [`docs/reproducing.md`](docs/reproducing.md) has the
   setup, notebook run order, and the known slow steps.
 - **Exploring it interactively:** [`docs/index.html`](docs/index.html)
-  is a dependency-free static page (cause selector, year control
-  1990–2019, five largest and five smallest shares per cause, with
-  tooltips and a data table) that can be opened directly in a browser
-  or served from `docs/` by GitHub Pages once Pages is enabled for
-  that folder. Its shares are composition among the nine selected
-  causes, not risk; regenerate its data with
-  `python3 docs/make_site_data.py`.
+  is a dependency-free static page with one interactive visualization
+  per project question — Q1 mean share by development-indicator bin
+  (cause and indicator controls), Q2 mean share by development group,
+  Q3 the 2019 reference-ratio distance ranking (closest/farthest,
+  count control), and Q4 linear-vs-KNN 2019 prediction error
+  (holdout/cross-validation toggle) — each with tooltips, a data
+  table, its finding, and its caveats. It can be opened directly in a
+  browser or served from `docs/` by GitHub Pages once Pages is
+  enabled for that folder. Its shares are composition among the nine
+  selected causes, not risk; regenerate its data with
+  `python3 docs/make_site_data.py` and check it against the reported
+  values with `python3 docs/test_site_data.py`.
 
 Two terms recur throughout. **HDI** (Human Development Index) is the
 UNDP's composite of life expectancy, education, and income, scaled from
@@ -130,7 +135,9 @@ All notebooks and data files live in [`DATASCI-112 Final Project/DATASCI-112 Fin
 | [`merged-df.csv`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/merged-df.csv) | Prepared analysis dataset: 5,520 country-year rows, 184 countries/territories, 1990–2019. The disease columns are raw death counts (the ratios are computed in the notebooks), plus `Total Chronic Deaths` (the sum of the nine selected causes only, not all chronic deaths), `GNI_per_capita`, `HDI`, and `LifeExpectancy` |
 | [`Human Development Index - Full.csv`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/Human%20Development%20Index%20-%20Full.csv) | Wide-format development dataset (195 rows, fields for 1990–2021 and HDI rank 2021) used to obtain HDI, life expectancy, and GNI per capita |
 
-There is no requirements file, test suite, or license in this repository.
+There is no requirements file or license in this repository; the only
+tests are `docs/test_site_data.py`, which pins the interactive site's
+generated data to the values reported above.
 
 ## Data sources and the merged dataset
 

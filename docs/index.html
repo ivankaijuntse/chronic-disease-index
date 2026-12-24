@@ -3,51 +3,203 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chronic-Disease Death Ratios — composition, not risk</title>
-<meta name="description" content="Interactive view of how deaths are distributed among nine selected causes, by country and year. Shares are composition among the nine causes, not mortality risk.">
+<title>Chronic-Disease Death Ratios — four questions</title>
+<meta name="description" content="Interactive visualizations for the four questions of the chronic-disease death-ratio project: predicting development, development groups, distance from a reference ratio, and predicting 2019 ratios. Shares are composition among nine selected causes, not mortality risk.">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <header>
   <h1>How a country dies: the composition of deaths</h1>
   <p class="lede">
-    For each country and year, this page shows what share of deaths
-    <strong>among nine selected causes</strong> came from one cause.
+    For each country and year, this project looks at what share of deaths
+    <strong>among nine selected causes</strong> came from each cause.
     That share is a <strong>composition, not a risk</strong>: it is not a
     mortality rate, not disease incidence, and not an individual
     person's chance of dying from the cause. A share can rise because
-    other causes fell.
+    other causes fell. The four sections below follow the project's
+    four questions, one interactive visualization each.
   </p>
+  <nav aria-label="Questions">
+    <ol>
+      <li><a href="#q1">Can the death ratio predict development?</a></li>
+      <li><a href="#q2">How does the ratio vary across development groups?</a></li>
+      <li><a href="#q3">How far is each country from a reference ratio?</a></li>
+      <li><a href="#q4">Can history predict a later death ratio?</a></li>
+    </ol>
+  </nav>
 </header>
 
 <main>
-  <section aria-labelledby="chart-heading">
-    <h2 id="chart-heading">Largest and smallest shares, by cause and year</h2>
-
+  <section id="q1" aria-labelledby="q1-heading">
+    <h2 id="q1-heading">Q1. Can the death ratio predict development?</h2>
+    <p class="finding">
+      <strong>Finding:</strong> the mix shifts systematically with
+      development — Alzheimer's/dementia, Parkinson's, and neoplasm
+      shares rise with HDI while HIV/AIDS and cirrhosis shares fall.
+      In the notebook, tuned KNN models predicted HDI, life expectancy,
+      and GNI per capita from the nine shares with best saved
+      R² of 0.885, 0.880, and 0.892, using only 5–6 causes.
+    </p>
     <div class="controls">
       <div class="control">
-        <label for="cause">Cause of death</label>
-        <select id="cause"></select>
+        <label for="q1-cause">Cause of death</label>
+        <select id="q1-cause"></select>
       </div>
       <div class="control">
-        <label for="year">Year: <output id="year-output" for="year">2019</output></label>
-        <input type="range" id="year" min="1990" max="2019" step="1" value="2019">
+        <label for="q1-indicator">Development indicator</label>
+        <select id="q1-indicator"></select>
       </div>
     </div>
-
-    <p id="summary" aria-live="polite"></p>
+    <p id="q1-summary" class="summary" aria-live="polite"></p>
     <p class="axis-note">
-      Bar length = share of deaths among the nine selected causes
-      (composition, not risk). Hover or focus a bar for its exact value.
+      Each point is the mean share among pooled country-years in that
+      indicator bin (1990–2019); hover or focus a point for the bin,
+      its country-year count, and the exact mean. Shares are
+      composition among the nine selected causes, not risk.
     </p>
-
-    <div id="chart"></div>
-    <div id="tooltip" role="tooltip" hidden></div>
-
+    <div id="q1-chart"></div>
     <details>
       <summary>Same values as a table</summary>
-      <div id="table-wrap"></div>
+      <div id="q1-table"></div>
     </details>
+    <p class="caveat">
+      <strong>Caveats:</strong> bin means hide the wide scatter of
+      individual country-years (see Figure 1 in the README for the
+      pooled scatter), and each country contributes up to 30 correlated
+      points. The notebook R² values are in-sample — fit and evaluated
+      on the same data after searching many cause subsets — so they
+      overstate held-out performance; the defensible claim is the
+      systematic shift, not the exact score.
+    </p>
+  </section>
+
+  <section id="q2" aria-labelledby="q2-heading">
+    <h2 id="q2-heading">Q2. How does the ratio vary across development groups?</h2>
+    <p class="finding">
+      <strong>Finding:</strong> group means differ sharply — for
+      example, the mean Alzheimer's/dementia share is 6.3% in the
+      high-life-expectancy group versus 1.8% in the low group, while
+      the mean HIV/AIDS share is 20.9% in the lowest GNI group versus
+      0.7% in the highest. A KNN classifier could recover the groups
+      from the ratio alone (saved accuracies below).
+    </p>
+    <div class="controls">
+      <div class="control">
+        <label for="q2-grouping">Grouping</label>
+        <select id="q2-grouping"></select>
+      </div>
+      <div class="control">
+        <label for="q2-cause">Cause of death</label>
+        <select id="q2-cause"></select>
+      </div>
+    </div>
+    <p id="q2-summary" class="summary" aria-live="polite"></p>
+    <p class="axis-note">
+      Bar length = mean share of deaths among the nine selected causes
+      in that group (composition, not risk), pooled 1990–2019.
+      Hover or focus a bar for its exact value and group size.
+    </p>
+    <div id="q2-chart"></div>
+    <details>
+      <summary>Same values as a table</summary>
+      <div id="q2-table"></div>
+    </details>
+    <p class="caveat">
+      <strong>Caveats:</strong> “Global North/South” here are
+      metric-derived classes (HDI ≥ 0.8 or below), not geographic
+      definitions. The classifier accuracies are in-sample — the
+      notebook fits and evaluates on the same data
+      (<code>X_training = X_test = death_ratio</code>) — so they are
+      not held-out estimates. Group means pool correlated
+      country-years and hide within-group spread.
+    </p>
+  </section>
+
+  <section id="q3" aria-labelledby="q3-heading">
+    <h2 id="q3-heading">Q3. How far is each country from a reference ratio?</h2>
+    <p class="finding">
+      <strong>Finding:</strong> ranking every country by Euclidean
+      distance from the reference ratio — the mean 2019 ratio of
+      Japan, Switzerland, Singapore, South Korea, and Italy — orders
+      countries by development on its own: Australia is closest and
+      Lesotho farthest, and distance correlates with HDI at Spearman
+      ρ = −0.568 and life expectancy at ρ = −0.648 (negative because
+      smaller distance means closer to the reference).
+    </p>
+    <div class="controls">
+      <div class="control">
+        <label for="q3-view">Show</label>
+        <select id="q3-view">
+          <option value="closest">Closest to the reference</option>
+          <option value="farthest">Farthest from the reference</option>
+        </select>
+      </div>
+      <div class="control">
+        <label for="q3-count">Countries: <output id="q3-count-output" for="q3-count">10</output></label>
+        <input type="range" id="q3-count" min="5" max="25" step="1" value="10">
+      </div>
+    </div>
+    <p id="q3-summary" class="summary" aria-live="polite"></p>
+    <p class="axis-note">
+      Bar length = Euclidean distance between the country's 2019
+      nine-cause share vector and the reference vector (0 = identical
+      mix). Hover or focus a bar for HDI and life expectancy.
+    </p>
+    <div id="q3-chart"></div>
+    <details>
+      <summary>Same values as a table</summary>
+      <div id="q3-table"></div>
+    </details>
+    <p class="caveat">
+      <strong>Caveats:</strong> the reference countries were chosen by
+      life expectancy (Monaco excluded for its small population), so
+      the life-expectancy correlation is partly circular and the
+      reference is an empirical benchmark, not a neutral or “ideal”
+      ratio. The five reference countries are not ranked; 179
+      countries/territories are, and the correlations use the 175
+      with complete HDI and life-expectancy data. Distance is
+      dominated by the largest shares (cardiovascular, neoplasms).
+    </p>
+  </section>
+
+  <section id="q4" aria-labelledby="q4-heading">
+    <h2 id="q4-heading">Q4. Can history predict a later death ratio?</h2>
+    <p class="finding">
+      <strong>Finding:</strong> trained per country on years before
+      2019, KNN predicted the 2019 nine-cause ratio with lower
+      holdout error than linear regression for all four countries
+      studied (United States, Germany, Nigeria, Thailand) — but
+      cross-validation over the training years was mixed, so the
+      single-year win is not a settled verdict.
+    </p>
+    <div class="controls">
+      <div class="control">
+        <label for="q4-metric">Error measure</label>
+        <select id="q4-metric">
+          <option value="holdout">2019 holdout MSE</option>
+          <option value="cv">Cross-validation MSE (training years)</option>
+        </select>
+      </div>
+    </div>
+    <p id="q4-summary" class="summary" aria-live="polite"></p>
+    <p class="axis-note">
+      Bar length = mean squared error across the nine predicted
+      shares; shorter is better. Hover or focus a bar for the exact
+      value. Note the scale changes between the two measures.
+    </p>
+    <div id="q4-chart"></div>
+    <details>
+      <summary>Same values as a table</summary>
+      <div id="q4-table"></div>
+    </details>
+    <p class="caveat">
+      <strong>Caveats:</strong> this is a four-country, one-year
+      backtest, not a forecast of an unseen future period — the
+      models even use the contemporaneous 2019 GNI per capita, HDI,
+      and life expectancy as features. The notebook saved only MSE
+      values, not the predicted ratios, so this chart shows error,
+      not predicted versus actual shares.
+    </p>
   </section>
 
   <section aria-labelledby="method-heading">
@@ -74,16 +226,15 @@
       <li>
         <strong>Coverage.</strong> 184 countries/territories, 1990–2019,
         from the project's merged dataset (<code>merged-df.csv</code>).
-        Unlike the notebook analyses, this page does not drop rows with
-        missing development indicators, because a share needs only the
-        death counts; HDI is shown in tooltips only where available.
+        Q1 and Q2 pool the 4,905 country-years with complete HDI, life
+        expectancy, and GNI per capita (615 rows dropped); Q3 ranks
+        2019 only; Q4 trains before 2019 and tests on 2019.
       </li>
       <li>
         <strong>Not controlled.</strong> Age structure, population size,
         reporting quality, and cause-of-death coding practices differ
         across countries and are not adjusted for. Small populations
-        can produce unusually variable shares (for example, a recorded
-        share of exactly 0).
+        can produce unusually variable shares.
       </li>
       <li>
         <strong>Sources.</strong> Cause-of-death counts via the Kaggle
@@ -112,6 +263,7 @@
   </p>
 </footer>
 
+<div id="tooltip" role="tooltip" hidden></div>
 <script src="data.js"></script>
 <script src="site.js"></script>
 </body>
