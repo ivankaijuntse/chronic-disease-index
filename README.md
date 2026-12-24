@@ -16,6 +16,14 @@ It combines country-level cause-of-death data with Human Development Index (HDI)
 - **The data:** [Data sources and the merged dataset](#data-sources-and-the-merged-dataset).
 - **Rerunning it:** [`docs/reproducing.md`](docs/reproducing.md) has the
   setup, notebook run order, and the known slow steps.
+- **Exploring it interactively:** [`docs/index.html`](docs/index.html)
+  is a dependency-free static page (cause selector, year control
+  1990–2019, five largest and five smallest shares per cause, with
+  tooltips and a data table) that can be opened directly in a browser
+  or served from `docs/` by GitHub Pages once Pages is enabled for
+  that folder. Its shares are composition among the nine selected
+  causes, not risk; regenerate its data with
+  `python3 docs/make_site_data.py`.
 
 Two terms recur throughout. **HDI** (Human Development Index) is the
 UNDP's composite of life expectancy, education, and income, scaled from
@@ -110,7 +118,7 @@ Details behind the table:
 
 ## Repository contents
 
-All notebooks and data files live in [`DATASCI-112 Final Project/DATASCI-112 Final Project/`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/). At the repository root, this README is joined by [`assets/`](assets/) (the headline visuals and how they are made) and [`docs/`](docs/) (reproduction notes).
+All notebooks and data files live in [`DATASCI-112 Final Project/DATASCI-112 Final Project/`](DATASCI-112%20Final%20Project/DATASCI-112%20Final%20Project/). At the repository root, this README is joined by [`assets/`](assets/) (the headline visuals and how they are made) and [`docs/`](docs/) (reproduction notes and the interactive site).
 
 | File | Purpose |
 | --- | --- |
